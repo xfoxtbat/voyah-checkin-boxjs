@@ -1,0 +1,70 @@
+{
+  "id": "xfoxtbat.voyah.sub",
+  "name": "岚图汽车签到订阅",
+  "author": "@xfoxtbat",
+  "icon": "https://raw.githubusercontent.com/xfoxtbat/voyah-checkin-boxjs/main/icon.png",
+  "repo": "https://github.com/xfoxtbat/voyah-checkin-boxjs",
+  "apps": [
+    {
+      "id": "VoyahCheckin",
+      "name": "岚图汽车每日签到",
+      "keys": [
+        "voyah_mp_cookie",
+        "voyah_mp_last_time",
+        "voyah_mp_last_result",
+        "voyah_mp_last_debug"
+      ],
+      "descs_html": [
+        "<h4 align=\"center\">使用说明</h4>",
+        "<p>1. 在 Surge 中安装配套模块：<a href=\"https://raw.githubusercontent.com/xfoxtbat/voyah-checkin-boxjs/main/voyah-checkin.sgmodule\">voyah-checkin.sgmodule</a>，并开启 MITM（<code>*.voyah.com.cn</code>）。</p>",
+        "<p>2. 打开岚图微信小程序触发请求，自动抓取 Cookie（需包含 <code>usersig=</code>）；也可直接在下方手动粘贴 Cookie 保存。</p>",
+        "<p>3. 每天 08:00 自动执行签到，或在当前页面点击「执行」立即手动测试签到。</p>",
+        "<p>4. 如需多账号切换，可使用 BoxJS 右上角会话（Session）功能保存与恢复不同账号的 Cookie。</p>"
+      ],
+      "settings": [
+        {
+          "id": "voyah_mp_cookie",
+          "name": "岚图 Cookie",
+          "val": "",
+          "type": "textarea",
+          "autoGrow": true,
+          "rows": 3,
+          "placeholder": "打开岚图微信小程序自动抓取，或在此手动填入含 usersig= 的 Cookie",
+          "desc": "用于岚图汽车每日签到的微信小程序 Cookie（需包含 usersig=）"
+        },
+        {
+          "id": "voyah_mp_last_time",
+          "name": "最近签到时间",
+          "val": "",
+          "type": "text",
+          "desc": "最近一次执行签到的 UTC/ISO 时间戳（由脚本自动写入）"
+        },
+        {
+          "id": "voyah_mp_last_result",
+          "name": "最近签到结果",
+          "val": "",
+          "type": "textarea",
+          "autoGrow": true,
+          "rows": 3,
+          "desc": "最近一次签到接口返回的解析结果 JSON（由脚本自动写入）"
+        },
+        {
+          "id": "voyah_mp_last_debug",
+          "name": "最近调试信息",
+          "val": "",
+          "type": "textarea",
+          "autoGrow": true,
+          "rows": 3,
+          "desc": "最近一次签到请求的原始响应或错误日志，用于排障（由脚本自动写入）"
+        }
+      ],
+      "author": "@xfoxtbat",
+      "repo": "https://github.com/xfoxtbat/voyah-checkin-boxjs",
+      "icons": [
+        "https://raw.githubusercontent.com/xfoxtbat/voyah-checkin-boxjs/main/icon.png",
+        "https://raw.githubusercontent.com/xfoxtbat/voyah-checkin-boxjs/main/icon.png"
+      ],
+      "script": "https://raw.githubusercontent.com/xfoxtbat/voyah-checkin-boxjs/main/voyah-checkin.js"
+    }
+  ]
+}
