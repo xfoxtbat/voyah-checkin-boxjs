@@ -17,13 +17,14 @@ var JSEncrypt = (__wxmp_rsa_exports && (__wxmp_rsa_exports.JSEncrypt || __wxmp_r
 
 
 /**
- * 岚图汽车每日签到 v8.0（按需抓包改进版）
- * - http-request: 智能按需抓取 Cookie，已有有效 Cookie 时静默跳过，不再每次打开 App 重复获取
+ * 岚图汽车每日签到 v8.1（纯 Surge 按需抓包改进版）
+ * - http-request: 智能按需抓取 Cookie，支持通过 Surge 模块参数 argument 切换 smart / once / off（无需 BoxJS）
  * - cron: 纯 Surge 自动签到（AES + 原生 wxmp-rsa），检测到 Cookie 失效时自动解锁抓包
  */
 const KEY_COOKIE = 'voyah_mp_cookie';
 const KEY_CAPTURE_MODE = 'voyah_mp_capture_mode';
 const KEY_COOKIE_EXPIRED = 'voyah_mp_cookie_expired';
+const KEY_ONCE_DONE = 'voyah_mp_once_done';
 const AES_KEY = 'H9ddlAo8x5fm1OaQ';
 const BASE_URL = 'https://clientapi.dsmp.voyah.com.cn';
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_4_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 MicroMessenger/8.0.71(0x18004723) NetType/WIFI Language/zh_CN';
@@ -58,17 +59,31 @@ function getHeader(headers,name){const l=name.toLowerCase(); for(const k of Obje
 function isTrue(val){return val===true || val==='true' || val==='1';}
 function isAuthExpired(code,msg){return code===-11000 || code===401 || /失效|过期|未登录|重新登录|cookie|token/i.test(String(msg||''));}
 
+function resolveCaptureMode() {
+  const valid = { smart: true, once: true, off: true };
+  if (typeof $argument === 'string') {
+    const arg = $argument.trim().toLowerCase();
+    if (valid[arg]) return { mode: arg, fromArg: true };
+  }
+  const saved = ($persistentStore.read(KEY_CAPTURE_MODE) || 'smart').trim().toLowerCase();
+  return { mode: valid[saved] ? saved : 'smart', fromArg: false };
+}
+
 if (typeof $request !== 'undefined' && $request.url) {
-  const mode = ($persistentStore.read(KEY_CAPTURE_MODE) || 'smart').trim();
+  const { mode, fromArg } = resolveCaptureMode();
+  if (mode !== 'once' && isTrue($persistentStore.read(KEY_ONCE_DONE))) {
+    $persistentStore.write('false', KEY_ONCE_DONE);
+  }
   if (mode === 'off') {
     $done({});
   } else {
     const oldCookie = ($persistentStore.read(KEY_COOKIE) || '').trim();
     const expired = isTrue($persistentStore.read(KEY_COOKIE_EXPIRED));
-    const shouldCapture = (mode === 'once') || !oldCookie || expired;
+    const oncePending = (mode === 'once') && !isTrue($persistentStore.read(KEY_ONCE_DONE));
+    const shouldCapture = oncePending || !oldCookie || expired;
 
     if (!shouldCapture) {
-      // 已有有效 Cookie 且未失效：静默跳过，避免每次打开 App 重复获取和弹窗
+      // 已有有效 Cookie 且未失效（或本次 once 已完成）：静默跳过，避免每次打开 App 重复获取和弹窗
       $done({});
     } else {
       const cookie = getHeader($request.headers || {}, 'cookie');
@@ -76,8 +91,13 @@ if (typeof $request !== 'undefined' && $request.url) {
         $persistentStore.write(cookie, KEY_COOKIE);
         $persistentStore.write('false', KEY_COOKIE_EXPIRED);
         if (mode === 'once') {
-          $persistentStore.write('smart', KEY_CAPTURE_MODE);
-          $notification.post('岚图签到', '✅ Cookie 已手动刷新并锁定', '已自动切回智能按需模式，后续打开 App 不再重复抓取');
+          $persistentStore.write('true', KEY_ONCE_DONE);
+          if (!fromArg) {
+            $persistentStore.write('smart', KEY_CAPTURE_MODE);
+            $notification.post('岚图签到', '✅ Cookie 已手动刷新并锁定', '已自动切回智能按需模式，后续打开 App 不再重复抓取');
+          } else {
+            $notification.post('岚图签到', '✅ Cookie 已单次刷新并锁定', '本次刷新已完成，后续打开 App 不再重复抓取（可将模块参数改回 smart）');
+          }
         } else {
           $notification.post('岚图签到', '✅ Cookie 已获取并锁定', '后续打开 App 不再重复抓取；每天 8:00 自动签到');
         }
