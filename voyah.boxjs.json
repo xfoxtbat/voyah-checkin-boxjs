@@ -10,18 +10,48 @@
       "name": "岚图汽车每日签到",
       "keys": [
         "voyah_mp_cookie",
+        "voyah_mp_capture_mode",
+        "voyah_mp_cookie_expired",
         "voyah_mp_last_time",
         "voyah_mp_last_result",
         "voyah_mp_last_debug"
       ],
       "descs_html": [
         "<h4 align=\"center\">使用说明</h4>",
-        "<p>1. 在 Surge 中安装配套模块：<a href=\"https://raw.githubusercontent.com/xfoxtbat/voyah-checkin-boxjs/main/voyah-checkin.sgmodule\">voyah-checkin.sgmodule</a>，并开启 MITM（<code>*.voyah.com.cn</code>）。</p>",
-        "<p>2. 打开岚图微信小程序触发请求，自动抓取 Cookie（需包含 <code>usersig=</code>）；也可直接在下方手动粘贴 Cookie 保存。</p>",
-        "<p>3. 每天 08:00 自动执行签到，或在当前页面点击「执行」立即手动测试签到。</p>",
-        "<p>4. 如需多账号切换，可使用 BoxJS 右上角会话（Session）功能保存与恢复不同账号的 Cookie。</p>"
+        "<p>1. 推荐安装改进版 Surge 模块：<a href=\"https://raw.githubusercontent.com/xfoxtbat/voyah-checkin-boxjs/main/voyah-checkin-v2.sgmodule\">voyah-checkin-v2.sgmodule</a>（安装后请关闭原版模块，避免重复触发抓包），并开启 MITM（<code>*.voyah.com.cn</code>）。</p>",
+        "<p>2. 改进版默认使用<strong>智能按需抓包</strong>：首次无 Cookie 或签到检测到失效时自动抓取，抓到后自动锁定，平时打开 App/小程序不会再重复获取和弹窗。</p>",
+        "<p>3. 如需手动刷新/换号，将下方「Cookie 抓包模式」切为<strong>单次更新</strong>并保存，打开一次岚图微信小程序即可自动刷新并切回智能按需模式。</p>",
+        "<p>4. 每天 08:00 自动执行签到，或在当前页面点击「执行」立即手动测试签到。</p>"
       ],
       "settings": [
+        {
+          "id": "voyah_mp_capture_mode",
+          "name": "Cookie 抓包模式（改进版）",
+          "val": "smart",
+          "type": "selects",
+          "items": [
+            {
+              "key": "smart",
+              "label": "智能按需（推荐：仅首次或失效时抓取）"
+            },
+            {
+              "key": "once",
+              "label": "单次更新（下次打开抓取一次后自动锁定）"
+            },
+            {
+              "key": "off",
+              "label": "完全关闭（不再通过抓包覆盖 Cookie）"
+            }
+          ],
+          "desc": "需配合 voyah-checkin-v2.sgmodule 使用。默认智能按需：已有有效 Cookie 时打开 App 不会重复获取。"
+        },
+        {
+          "id": "voyah_mp_cookie_expired",
+          "name": "Cookie 失效待刷新",
+          "val": false,
+          "type": "boolean",
+          "desc": "签到检测到 Cookie 失效时自动开启以解锁抓包；抓到新 Cookie 后自动关闭。也可手动打开以触发重新抓取。"
+        },
         {
           "id": "voyah_mp_cookie",
           "name": "岚图 Cookie",
@@ -64,7 +94,7 @@
         "https://raw.githubusercontent.com/xfoxtbat/voyah-checkin-boxjs/main/icon.png",
         "https://raw.githubusercontent.com/xfoxtbat/voyah-checkin-boxjs/main/icon.png"
       ],
-      "script": "https://raw.githubusercontent.com/xfoxtbat/voyah-checkin-boxjs/main/voyah-checkin.js"
+      "script": "https://raw.githubusercontent.com/xfoxtbat/voyah-checkin-boxjs/main/voyah-checkin-v2.js"
     }
   ]
 }
